@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>La Colindat în România</title>
+<link rel="icon" href="assets/logo.jpg">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
+</script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- LOADING -->
+<div id="loading" class="screen active">
+  <img src="assets/logo.jpg" class="bgimg" alt="">
+  <div class="loadbox"><div class="bar"><div id="loadfill"></div></div><p id="loadtext">Se încarcă lumea...</p></div>
+</div>
+
+<!-- MAIN MENU -->
+<div id="menu" class="screen">
+  <div class="menu-logo"><img src="assets/logo.jpg" alt="La Colindat în România"></div>
+  <div class="menu-buttons">
+    <button data-act="continue" id="btnContinue">CONTINUĂ JOCUL</button>
+    <button data-act="new">JOC NOU</button>
+    <button data-act="single">SINGLEPLAYER</button>
+    <button data-act="multi">MULTIPLAYER</button>
+    <button data-act="settings">SETĂRI</button>
+    <button data-act="custom">PERSONALIZARE</button>
+    <button data-act="exit">IEȘIRE</button>
+  </div>
+  <div class="menu-foot">WASD mers · Shift alergat · Space săritură · E interacțiune · Click bulgăre · V cameră · M hartă · I inventar · C calendar · G dans · B om de zăpadă · Esc pauză</div>
+</div>
+
+<!-- SETTINGS -->
+<div id="settings" class="screen panel-screen">
+  <div class="panel">
+    <h2>SETĂRI</h2>
+    <label>Calitate grafică <select id="setQuality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option></select></label>
+    <label>Rezoluție <select id="setRes"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1">100%</option><option value="native">Nativă (ecran)</option></select></label>
+    <label>Volum muzică <input type="range" id="setMusic" min="0" max="1" step="0.05"></label>
+    <label>Volum efecte <input type="range" id="setSfx" min="0" max="1" step="0.05"></label>
+    <label>Sensibilitate cameră <input type="range" id="setSens" min="0.2" max="3" step="0.1"></label>
+    <label>Cameră <select id="setCam"><option value="third">Third Person</option><option value="first">First Person</option><option value="free">Cameră liberă</option></select></label>
+    <label>Ninsoare <input type="checkbox" id="setSnow"></label>
+    <label>Voci NPC (română) <input type="checkbox" id="setVoice"></label>
+    <label>Comenzi vocale (Chrome) <input type="checkbox" id="setVoiceCmd"></label>
+    <div class="hint">Controller: stick stânga mers · stick dreapta cameră · A săritură · X interacțiune · RT bulgăre · Y cameră · Start pauză</div>
+    <button class="back">ÎNAPOI</button>
+  </div>
+</div>
+
+<!-- CUSTOMIZATION -->
+<div id="custom" class="screen panel-screen side">
+  <div class="panel">
+    <h2>PERSONALIZARE</h2>
+    <label>Nume <input type="text" id="cName" maxlength="16"></label>
+    <label>Personaj <select id="cGender"><option value="m">Băiat</option><option value="f">Fată</option></select></label>
+    <label>Geacă <input type="color" id="cJacket"></label>
+    <label>Pantaloni <input type="color" id="cPants"></label>
+    <label>Mănuși <input type="color" id="cGloves"></label>
+    <label>Căciulă <select id="cHat"><option value="beanie">Căciulă de lână</option><option value="santa">Căciulă de Moș Crăciun</option><option value="traditional">Căciulă tradițională</option></select></label>
+    <label>Culoare căciulă <input type="color" id="cHatColor"></label>
+    <label>Păr <select id="cHairStyle"><option value="short">Scurt</option><option value="long">Lung</option><option value="braid">Coadă</option></select></label>
+    <label>Culoare păr <input type="color" id="cHair"></label>
+    <label>Ten <input type="range" id="cSkin" min="0" max="4" step="1"></label>
+    <label>Fața <select id="cFace"><option value="0">Zâmbitor</option><option value="1">Serios</option><option value="2">Pistrui</option></select></label>
+    <button class="back">SALVEAZĂ</button>
+  </div>
+</div>
+
+<!-- MULTIPLAYER -->
+<div id="multi" class="screen panel-screen">
+  <div class="panel">
+    <h2>MULTIPLAYER</h2>
+    <div id="mpStart">
+      <button id="mpCreate">CREEAZĂ CAMERĂ</button>
+      <div class="row"><input type="text" id="mpCode" placeholder="COD CAMERĂ" maxlength="6"><button id="mpJoin">INTRĂ</button></div>
+      <p class="hint">Camerele merg prin conexiune directă între jucători (WebRTC, PeerJS). Maximum 8 jucători.</p>
+    </div>
+    <div id="mpLobby" class="hidden">
+      <p>Cod cameră: <b id="mpRoomCode" class="code"></b> <button id="mpCopy" class="small">Copiază</button></p>
+      <p class="hint">Trimite codul prietenilor ca să intre.</p>
+      <ul id="mpPlayers"></ul>
+      <button id="mpGo" class="hidden">PORNEȘTE JOCUL</button>
+      <p id="mpWait" class="hint hidden">Aștepți ca gazda să pornească jocul...</p>
+    </div>
+    <p id="mpStatus" class="status"></p>
+    <button class="back" id="mpBack">ÎNAPOI</button>
+  </div>
+</div>
+
+<!-- PAUSE -->
+<div id="pause" class="screen panel-screen">
+  <div class="panel">
+    <h2>PAUZĂ</h2>
+    <button id="pResume">CONTINUĂ</button>
+    <button id="pSave">SALVEAZĂ</button>
+    <button id="pSettings">SETĂRI</button>
+    <button id="pMenu">MENIU PRINCIPAL</button>
+  </div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="topleft">
+    <div id="dateBox"><span id="hudDate"></span><span id="hudTime"></span></div>
+    <div id="hudMeta"><span id="hudTemp"></span> · <span id="hudWeather"></span> · <span id="hudMoney"></span></div>
+    <div id="hudEvent"></div>
+  </div>
+  <div id="objectives"><h3>OBIECTIVE</h3><ul id="objList"></ul></div>
+  <canvas id="minimap" width="200" height="200"></canvas>
+  <div id="prompt" class="hidden"></div>
+  <div id="toast"></div>
+  <div id="gang" class="hidden"></div>
+  <div id="crosshair">+</div>
+  <div id="mpBadge" class="hidden"></div>
+  <div id="dialog" class="hidden"><div id="dlgName"></div><div id="dlgText"></div><div id="dlgOpts"></div></div>
+  <div id="bigmap" class="hidden overlay"><canvas id="bigmapCanvas" width="800" height="800"></canvas><p>M pentru a închide</p></div>
+  <div id="inventory" class="hidden overlay"><div class="panel"><h2>INVENTAR</h2><div id="invGrid"></div><h3>Colecție</h3><div id="invStats"></div><p class="hint">I pentru a închide</p></div></div>
+  <div id="calendar" class="hidden overlay"><div class="panel"><h2>CALENDAR</h2><div id="calGrid"></div><div id="calInfo"></div><p class="hint">C pentru a închide</p></div></div>
+  <div id="fade"></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
